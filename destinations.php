@@ -56,11 +56,12 @@ function pageUrl(array $override = []): string
 <section class="max-w-6xl mx-auto px-4 py-10">
     <h1 class="text-3xl font-bold text-pothik-green mb-6">Destinations</h1>
 
-    <form method="get" class="flex flex-col sm:flex-row gap-2 mb-6">
+    <form method="get" id="searchForm" class="flex flex-col sm:flex-row gap-2 mb-6">
         <?php if ($categoryId > 0): ?>
             <input type="hidden" name="category" value="<?= $categoryId ?>">
         <?php endif; ?>
-        <input type="text" name="q" value="<?= htmlspecialchars($q) ?>"
+        <input type="text" name="q" id="searchInput" autocomplete="off"
+               value="<?= htmlspecialchars($q) ?>"
                placeholder="Search by name, division or district..."
                class="flex-1 border rounded-lg px-4 py-2">
         <button class="bg-pothik-green text-white px-5 py-2 rounded-lg">Search</button>
@@ -83,8 +84,9 @@ function pageUrl(array $override = []): string
         <?php endforeach; ?>
     </div>
 
-    <p class="text-sm text-gray-500 mb-4"><?= $total ?> destination(s) found</p>
+    <p id="resultCount" class="text-sm text-gray-500 mb-4"><?= $total ?> destination(s) found</p>
 
+    <div id="results">
     <?php if (count($destinations) === 0): ?>
         <p class="text-gray-600">No destinations match your search.</p>
     <?php else: ?>
@@ -113,28 +115,109 @@ function pageUrl(array $override = []): string
                 </a>
             <?php endforeach; ?>
         </div>
+    <?php endif; ?>
+    </div>
 
-        <?php if ($totalPages > 1): ?>
-            <nav class="flex flex-wrap items-center justify-center gap-2 mt-10">
-                <?php if ($page > 1): ?>
-                    <a href="<?= htmlspecialchars(pageUrl(['page' => $page - 1])) ?>"
-                       class="px-3 py-2 border rounded hover:bg-gray-100">&laquo; Prev</a>
-                <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+        <nav id="pager" class="flex flex-wrap items-center justify-center gap-2 mt-10">
+            <?php if ($page > 1): ?>
+                <a href="<?= htmlspecialchars(pageUrl(['page' => $page - 1])) ?>"
+                   class="px-3 py-2 border rounded hover:bg-gray-100">&laquo; Prev</a>
+            <?php endif; ?>
 
-                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                    <a href="<?= htmlspecialchars(pageUrl(['page' => $i])) ?>"
-                       class="px-3 py-2 border rounded <?= $i === $page ? 'bg-pothik-green text-white' : 'hover:bg-gray-100' ?>">
-                        <?= $i ?>
-                    </a>
-                <?php endfor; ?>
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <a href="<?= htmlspecialchars(pageUrl(['page' => $i])) ?>"
+                   class="px-3 py-2 border rounded <?= $i === $page ? 'bg-pothik-green text-white' : 'hover:bg-gray-100' ?>">
+                    <?= $i ?>
+                </a>
+            <?php endfor; ?>
 
-                <?php if ($page < $totalPages): ?>
-                    <a href="<?= htmlspecialchars(pageUrl(['page' => $page + 1])) ?>"
-                       class="px-3 py-2 border rounded hover:bg-gray-100">Next &raquo;</a>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
+            <?php if ($page < $totalPages): ?>
+                <a href="<?= htmlspecialchars(pageUrl(['page' => $page + 1])) ?>"
+                   class="px-3 py-2 border rounded hover:bg-gray-100">Next &raquo;</a>
+            <?php endif; ?>
+        </nav>
     <?php endif; ?>
 </section>
+
+<script>
+// Live search: calls the JSON API with fetch() and updates the cards without reloading the page.
+(function () {
+    const input   = document.getElementById('searchInput');
+    const results = document.getElementById('results');
+    const count   = document.getElementById('resultCount');
+    const pager   = document.getElementById('pager');
+    const catEl   = document.querySelector('#searchForm input[name="category"]');
+    const category = catEl ? catEl.value : '';
+
+    const originalHtml  = results.innerHTML;
+    const originalCount = count.textContent;
+    let timer = null;
+    let lastRequest = 0;
+
+    function esc(s) {
+        const d = document.createElement('div');
+        d.textContent = s == null ? '' : String(s);
+        return d.innerHTML;
+    }
+
+    function imageUrl(file) {
+        if (!file) return '';
+        if (/^(https?:)?\/\//.test(file) || file.startsWith('/')) return file;
+        return '/pothik/assets/images/' + encodeURIComponent(file);
+    }
+
+    function card(d) {
+        const name = d.name || '';
+        const img  = imageUrl(d.image_url || d.image);
+        const cat  = d.category_name || d.category || '';
+        const desc = String(d.description || '');
+        const short = desc.length > 110 ? desc.slice(0, 107) + '...' : desc;
+        const top = img
+            ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" loading="lazy" class="w-full h-44 object-cover">'
+            : '<div class="w-full h-44 bg-gradient-to-br from-pothik-green to-green-700 flex items-center justify-center text-white text-5xl font-bold">' + esc(name.charAt(0)) + '</div>';
+        return '<a href="/pothik/destination.php?id=' + encodeURIComponent(d.id) + '" class="block border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">'
+             + top
+             + '<div class="p-5">'
+             + '<p class="text-xs uppercase text-pothik-gold font-semibold">' + esc(cat) + ' &middot; ' + esc(d.division) + '</p>'
+             + '<h2 class="text-lg font-bold mt-1">' + esc(name) + '</h2>'
+             + '<p class="text-sm text-gray-600 mt-2">' + esc(short) + '</p>'
+             + '</div></a>';
+    }
+
+    async function search(q) {
+        if (q === '') {                       // empty box: show the original server-rendered page again
+            results.innerHTML = originalHtml;
+            count.textContent = originalCount;
+            if (pager) pager.style.display = '';
+            return;
+        }
+        const myRequest = ++lastRequest;
+        const url = '/pothik/api/destinations.php?q=' + encodeURIComponent(q)
+                  + (category ? '&category=' + encodeURIComponent(category) : '')
+                  + '&limit=30';
+        try {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            if (myRequest !== lastRequest) return;   // an older request finished late: ignore it
+            const list  = Array.isArray(json) ? json : (json.data || json.destinations || json.results || []);
+            const total = json.total ?? (json.meta && json.meta.total) ?? list.length;
+            count.textContent = total + ' destination(s) found';
+            if (pager) pager.style.display = 'none';
+            results.innerHTML = list.length
+                ? '<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">' + list.map(card).join('') + '</div>'
+                : '<p class="text-gray-600">No destinations match your search.</p>';
+        } catch (e) {
+            count.textContent = 'Live search failed. Press the Search button instead.';
+        }
+    }
+
+    input.addEventListener('input', function () {
+        clearTimeout(timer);                              // debounce: wait 300 ms after the last key
+        timer = setTimeout(function () { search(input.value.trim()); }, 300);
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

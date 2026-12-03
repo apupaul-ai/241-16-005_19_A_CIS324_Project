@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 $cols = 'd.id, d.name, d.division, d.district, d.description, d.best_season,
-         d.avg_daily_cost, d.latitude, d.longitude, c.name AS category';
+         d.avg_daily_cost, d.latitude, d.longitude, d.image, c.name AS category';
 $from = 'FROM destinations d JOIN categories c ON c.id = d.category_id';
 
 // GET /api/destinations.php?id=3  -> one destination

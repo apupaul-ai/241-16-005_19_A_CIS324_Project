@@ -1,5 +1,20 @@
 # Pothik: Bangladesh Tourism Information and Tour Planning Portal
 
+## Live demo
+
+- **Live site:** https://pothik-bd.infy.click/pothik/
+- **API example:** https://pothik-bd.infy.click/pothik/api/destinations.php?q=cox&limit=5
+- **Hosting:** InfinityFree (PHP + MySQL)
+
+### Test logins (demo accounts only, throw-away passwords)
+
+| Role  | Email                  | Password |
+|-------|------------------------|----------|
+| Admin | demo.admin@example.com | demo.admin@example.com|
+| User  | demo.user@example.com  | demo1234 |
+
+The admin account can open the Admin panel (add, edit, delete destinations). The user account cannot, and opening an admin page gives a 403 error.
+
 A dynamic, database-driven web application for exploring Bangladesh and planning trips.
 Built for the **CIS324 Web Engineering** course at Daffodil International University.
 

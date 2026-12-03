@@ -14,7 +14,7 @@
             </ul>
         </div>
         <div class="mt-6 pt-4 border-t border-green-700 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-green-200">
-            <p>&copy; <?= date('Y') ?>Pothik: Bangladesh Tourism Information and Tour Planning Portal </p>
+            <p>&copy; <?= date('Y') ?> Pothik: Bangladesh Tourism Information and Tour Planning Portal </p>
             <p>Developed by <span class="font-semibold text-amber-300">Apu Paul</span></p>
         </div>
     </div>
