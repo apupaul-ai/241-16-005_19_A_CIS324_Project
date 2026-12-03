@@ -1,118 +1,160 @@
 # Pothik: Bangladesh Tourism Information and Tour Planning Portal
 
-## Live demo
+![PHP](https://img.shields.io/badge/PHP-8-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-PDO-4479A1?logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-CDN-06B6D4?logo=tailwindcss&logoColor=white)
 
-- **Live site:** https://pothik-bd.infy.click/pothik/
-- **API example:** https://pothik-bd.infy.click/pothik/api/destinations.php?q=cox&limit=5
-- **Hosting:** InfinityFree (PHP + MySQL)
+Pothik is a dynamic, database-driven tourism portal for Bangladesh. Visitors see a landing page; after registering and logging in, users can browse and search destinations, read and write reviews, plan trips, estimate trip costs and plan a budget. Administrators manage destination data through a protected admin panel.
 
-### Test logins (demo accounts only, throw-away passwords)
+Semester project for **CIS324 Web Engineering**, Daffodil International University (Fall 2026).
 
-| Role  | Email                  | Password |
-|-------|------------------------|----------|
-| Admin | demo.admin@example.com | demo.admin@example.com|
-| User  | demo.user@example.com  | demo1234 |
+| | |
+|---|---|
+| **Live demo** | https://pothik-bd.infy.click/pothik/ |
+| **API example** | https://pothik-bd.infy.click/pothik/api/destinations.php?q=cox&limit=5 |
+| **Repository** | https://github.com/apupaul-ai/241-16-005_19_A_CIS324_Project |
+| **Student** | Apu Paul (ID 241-16-005, Section 19-A) |
 
-The admin account can open the Admin panel (add, edit, delete destinations). The user account cannot, and opening an admin page gives a 403 error.
+## Demo accounts
 
-A dynamic, database-driven web application for exploring Bangladesh and planning trips.
-Built for the **CIS324 Web Engineering** course at Daffodil International University.
+These are demo accounts with throw-away passwords, created only for evaluation.
 
-- **Student:** Apu Paul (ID 241-16-005, Section 19-A)
-- **Stack:** Plain PHP 8, MySQL (PDO), Tailwind CSS (CDN), vanilla JavaScript
+| Role  | Email                    | Password   |
+|-------|--------------------------|------------|
+| Admin | `demo.admin@example.com` | `demo.admin@example.com` |
+| User  | `demo.user@example.com`  | `demo1234` |
 
+The admin account can open the Admin panel (add, edit, delete destinations). The user account cannot; opening an admin page returns `403 Forbidden`.
 
 ## Features
 
-**For visitors**
-- Landing page with a picture slideshow, then register / login
+- **Landing page** with an auto-playing photo slideshow and animated text; guests must register or log in to use the rest of the site.
+- **Authentication:** register, login, logout, with hashed passwords and login attempt limiting.
+- **Destinations:** image cards, search by name, division or district, category filter, pagination, and a **live search** that calls the JSON API with `fetch()` (no page reload).
+- **Destination details** with user reviews and ratings.
+- **Trip Planner**, **Packing checklist**, **Directory** and **Emergency hub** (contact numbers).
+- **Trip Cost Estimator:** distance-based estimate (Haversine distance with a road factor), travel style (budget, standard, comfort), peak-season factor, transfer cost and an editable plan with a live total.
+- **Budget Planner:** splits a budget into transport, hotel, food, local transport, extras and a buffer, and compares destinations.
+- **Admin panel:** full CRUD for destinations, protected by a role check.
+- **JSON REST API:** read-only endpoint for destinations.
 
-**For logged-in users**
-- **Destinations:** 10 top spots, category filter, search, pagination, detail page with photos
-- **Reviews:** 1 to 5 star rating and comment (one review per user per destination)
-- **Trip Planner:** create, edit and delete trips, add stops, compare budget with estimate
-- **Budget Planner:** enter a budget and see which destinations fit it, with a full cost breakdown
-- **Trip Cost Estimator:** pick start city, destination, days, travelers, transport and travel style; edit every amount and watch the total update live
-- **Directory:** hotels, restaurants and hospitals near each destination
-- **Emergency Hub:** national helplines and local hospitals
-- **Packing Checklist:** saved in the browser
+## Tech stack
 
-**For admins**
-- Admin panel to add, edit and delete destinations (role checked on the server)
-
-**API**
-- Read-only JSON endpoint: `api/destinations.php` (filter by `id`, `category`, `q`, with `page` and `limit`)
+| Layer | Technology |
+|---|---|
+| Front-end | HTML5, Tailwind CSS (CDN), vanilla JavaScript |
+| Back-end | PHP 8 (plain PHP, MVC style for the planning modules) |
+| Database | MySQL (InnoDB) accessed with PDO |
+| Server | Apache (XAMPP locally, InfinityFree in production) |
+| Version control | Git and GitHub |
 
 ## Security
 
-- PDO prepared statements everywhere (SQL injection)
-- Output escaped with `htmlspecialchars` (XSS)
-- CSRF token on every POST form, checked on the server
-- Passwords hashed with `password_hash` / `password_verify`
-- Session fixation protection (`session_regenerate_id`), `HttpOnly`, `SameSite` and `Secure` cookies
-- Login attempt limit (5 failed attempts, 5 minute lock)
-- Logout is a POST request with a CSRF token
-- Role-based access control: admin pages re-check the role in the database and return 403 otherwise
-- Ownership checks (`WHERE id = ? AND user_id = ?`) on trips
-- Input validation with whitelists and integer casting
+- **SQL injection:** PDO prepared statements everywhere, with emulated prepares off.
+- **XSS:** all output escaped with `htmlspecialchars`; the live search escapes values before inserting them into the page.
+- **CSRF:** a random token in every POST form, checked with `hash_equals` (returns `419` when invalid).
+- **Passwords:** `password_hash()` and `password_verify()`.
+- **Sessions:** session ID regenerated at login; cookies are `HttpOnly`, `SameSite=Lax` and `Secure` on HTTPS.
+- **Brute force:** 5 failed logins lock the account for 5 minutes.
+- **Access control:** central login guard for all pages except the landing, login and register pages; admin pages re-check the role in the database on every request (`403` if not admin).
+- **Safe redirects:** the post-login redirect only accepts paths inside `/pothik/`.
+- **Logout:** POST-only with a CSRF token.
+- **Secrets:** `config/config.php` is git-ignored; only `config.example.php` is committed.
+
+## REST API
+
+Read-only JSON endpoint: `GET /pothik/api/destinations.php`
+
+| Parameter | Description |
+|---|---|
+| `id` | Return one destination |
+| `q` | Search in name, division and district |
+| `category` | Filter by category id |
+| `page` | Page number (default 1) |
+| `limit` | Items per page (1 to 50, default 10) |
+
+Example: `/pothik/api/destinations.php?q=cox&limit=5`
+
+```json
+{
+  "meta": { "total": 2, "page": 1, "limit": 5, "pages": 1 },
+  "data": [
+    {
+      "id": 1,
+      "name": "Cox's Bazar",
+      "division": "Chattogram",
+      "district": "Cox's Bazar",
+      "description": "...",
+      "best_season": "November to March",
+      "avg_daily_cost": "3500.00",
+      "latitude": "21.427200",
+      "longitude": "92.005800",
+      "image": "cox-bazar.jpg",
+      "category": "Beach"
+    }
+  ]
+}
+```
+
+Responses: `200` OK, `404` unknown id, `405` for methods other than GET. The destinations page uses this endpoint for live search.
 
 ## Project structure
 
 ```
-admin/            admin panel (destinations CRUD)
-api/              JSON API
-app/
-  controllers/    Trip, Info, Budget, Estimate controllers
-  models/         Trip, Destination, City, TransportMode, ...
-  services/       CostCalculator (shared cost rules)
-  views/          page templates
-assets/images/    destination photos (credits in CREDITS.txt)
-config/           config.example.php (copy to config.php)
-database/         pothik_db.sql (structure), seed.sql (data)
-includes/         header, footer, csrf, auth guard, helpers
+pothik/
+├── index.php                  Landing page (guests) / home (logged in)
+├── login.php, register.php, logout.php
+├── destinations.php           List, search, filter, pagination, live search
+├── destination.php            Details and reviews
+├── trips.php, packing.php, directory.php, emergency.php
+├── estimate.php, budget.php   Entry files for the MVC modules
+├── admin/                     Admin panel (destination CRUD)
+├── api/destinations.php       JSON API
+├── app/
+│   ├── controllers/           EstimateController, BudgetController, ...
+│   ├── models/
+│   ├── services/              CostCalculator
+│   └── views/
+├── includes/                  header, footer, csrf, admin_guard, functions
+├── config/                    config.example.php (config.php is git-ignored)
+├── database/                  pothik_db.sql (structure), seed.sql (data)
+├── assets/images/             Destination photos and CREDITS.txt
+└── tools/                     Image download script
 ```
 
-## How to run locally (XAMPP)
+## Local setup (XAMPP)
 
 1. Install [XAMPP](https://www.apachefriends.org/) and start **Apache** and **MySQL**.
-2. Put this folder at `C:\xampp\htdocs\pothik` (the folder name must be `pothik`, links use `/pothik/`).
-3. Open `http://localhost/phpmyadmin` and create a database named `pothik_db`
-   (collation `utf8mb4_general_ci`).
-4. Select `pothik_db`, then **Import** `database/pothik_db.sql`, then **Import** `database/seed.sql`.
-5. Copy `config/config.example.php` to `config/config.php` and edit the details if needed
-   (XAMPP default: user `root`, empty password).
-6. Open `http://localhost/pothik/`.
-7. Register an account. To make it an admin, run in phpMyAdmin:
+2. Copy this project to `C:\xampp\htdocs\pothik`.
+3. Open phpMyAdmin, create a database named `pothik_db` (collation `utf8mb4_general_ci`), and import `database/pothik_db.sql`, then `database/seed.sql`.
+4. Copy `config/config.example.php` to `config/config.php` and set your database credentials (XAMPP default: host `localhost`, user `root`, empty password).
+5. Open http://localhost/pothik/ and register an account.
+6. To make an account an administrator, run in phpMyAdmin:
    ```sql
-   UPDATE users SET role = 'admin' WHERE email = 'your_email';
+   UPDATE users SET role = 'admin' WHERE email = 'your@email.com';
    ```
-   then log out and log in again.
 
-## How costs are estimated
+## Deployment
 
-Costs are **estimates**, not live prices. Distance uses the Haversine formula x 1.3 road factor.
-Transport uses published bus and train fare per km. Hotel, food and local travel are shares
-(45% / 35% / 20%) of each destination's average daily cost, adjusted by travel style, room sharing
-and peak season. Extras and emergency buffer are 10% each. Fixed ship fares (Saint Martin) are stored in the database.
+The project is deployed on InfinityFree shared hosting (PHP and MySQL): the files are uploaded to `htdocs/pothik`, the database is imported with phpMyAdmin, and a server-side `config/config.php` holds the hosting credentials (never committed to Git). File names are case-sensitive on Linux hosting.
 
-## Data sources and credits
+## Known limitations
 
-- Photos: Wikimedia Commons (see `assets/images/CREDITS.txt`)
-- Hotels, restaurants and hospitals: Google Maps listings (verify before real use)
-- Bus and train fares: BRTA notices, Prothom Alo, The Financial Express, TBS News
-- Saint Martin ship fare: Prothom Alo (Nov 2026)
+- Destination and cost data are estimates entered by hand and should be verified and updated regularly.
+- No idle-session timeout and no automated tests yet.
+- The planning modules use MVC; simpler pages are still procedural scripts (no single front controller or router).
+- Tailwind CSS is loaded from the CDN, which is not recommended for production.
 
-## AI disclosure
+## Credits
 
-AI assistance (Claude) was used for guidance and code help with the teacher's permission.
-Full details are in Annex A of the project report.
+- Destination photos from Wikimedia Commons; authors and licences are listed in `assets/images/CREDITS.txt`.
+- Hotel, restaurant and hospital listings from Google Maps; bus and train fares from published news and BRTA reports.
+- Styling with [Tailwind CSS](https://tailwindcss.com/).
 
-## Limitations
+## AI use disclosure
 
-- Prices are stored averages and need manual updates
-- Boat, ferry and permit costs are included only where a fixed fare is stored
-- Login attempt limit is session based
-
+AI assistance (Claude by Anthropic) was used for parts of this project. 
 ## Author
 
-Apu Paul, Department of Computing and Information System, Daffodil International University.
+**Apu Paul**: Department of Computing and Information System, Daffodil International University.
+GitHub: [@apupaul-ai](https://github.com/apupaul-ai)
