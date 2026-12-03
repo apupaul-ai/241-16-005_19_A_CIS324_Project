@@ -50,7 +50,7 @@ The admin account can open the Admin panel (add, edit, delete destinations). The
 
 ## Security
 
-- **SQL injection:** PDO prepared statements everywhere, with emulated prepares off.
+-**SQL injection:** PDO prepared statements everywhere; database errors show only a general message.
 - **XSS:** all output escaped with `htmlspecialchars`; the live search escapes values before inserting them into the page.
 - **CSRF:** a random token in every POST form, checked with `hash_equals` (returns `419` when invalid).
 - **Passwords:** `password_hash()` and `password_verify()`.
