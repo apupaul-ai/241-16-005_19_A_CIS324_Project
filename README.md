@@ -20,7 +20,7 @@ Built for the **CIS324 Web Engineering** course at Daffodil International Univer
 
 - **Student:** Apu Paul (ID 241-16-005, Section 19-A)
 - **Stack:** Plain PHP 8, MySQL (PDO), Tailwind CSS (CDN), vanilla JavaScript
-- **Live demo:** _add your deployed URL here_
+
 
 ## Features
 
