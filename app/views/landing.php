@@ -134,7 +134,7 @@ $hasSlides = !empty($slides);
 
 <footer class="bg-gray-900 text-gray-400 text-sm text-center py-5 px-4">
     &copy; <?= date('Y') ?> Pothik: Bangladesh Tourism Information and Tour Planning Portal
-    &middot; Developed by <span class="text-amber-400 font-semibold">Apu Paul</span>
+    &middot; Developed by <span class="text-amber-400 font-semibold">Developed by <a href="https://github.com/apupaul-ai" target="_blank" rel="noopener noreferrer" class="underline hover:text-yellow-300">Apu Paul</a></span>
 </footer>
 
 <script>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/includes/csrf_auto.php';   // CSRF check + hidden token in the form
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -9,19 +10,21 @@ $name = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
+    $name = preg_replace('/\s+/', ' ', trim($_POST['name'] ?? ''));   // collapse repeated spaces
+    $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
 
-    if ($name === '' || mb_strlen($name) > 100) {
-        $errors[] = 'Name is required (max 100 characters).';
+    // Name: starts with a letter; letters, spaces, dots, apostrophes, hyphens; 2-100 characters
+    if (!preg_match("/^[\p{L}][\p{L} .'-]{1,99}$/u", $name)) {
+        $errors[] = 'Name must start with a letter and use only letters, spaces, dots, apostrophes or hyphens (2-100 characters).';
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Enter a valid email address.';
     }
-    if (strlen($password) < 8) {
-        $errors[] = 'Password must be at least 8 characters.';
+    // Password: at least 8 characters, with at least one letter and one digit
+    if (!preg_match('/^(?=.*[A-Za-z])(?=.*\d).{8,}$/', $password)) {
+        $errors[] = 'Password must be at least 8 characters and contain a letter and a digit.';
     }
     if ($password !== $confirm) {
         $errors[] = 'Passwords do not match.';
@@ -65,7 +68,7 @@ require __DIR__ . '/includes/header.php';
         <div>
             <label class="block text-sm font-medium mb-1" for="name">Name</label>
             <input class="w-full border rounded-lg px-3 py-2" type="text" id="name" name="name"
-                   value="<?= htmlspecialchars($name) ?>" required>
+                   maxlength="100" value="<?= htmlspecialchars($name) ?>" required>
         </div>
         <div>
             <label class="block text-sm font-medium mb-1" for="email">Email</label>
@@ -75,6 +78,7 @@ require __DIR__ . '/includes/header.php';
         <div>
             <label class="block text-sm font-medium mb-1" for="password">Password</label>
             <input class="w-full border rounded-lg px-3 py-2" type="password" id="password" name="password" required>
+            <p class="text-xs text-gray-500 mt-1">At least 8 characters, with a letter and a digit.</p>
         </div>
         <div>
             <label class="block text-sm font-medium mb-1" for="confirm_password">Confirm password</label>

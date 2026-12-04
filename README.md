@@ -13,7 +13,7 @@ Semester project for **CIS324 Web Engineering**, Daffodil International Universi
 | **Live demo** | https://pothik-bd.infy.click/pothik/ |
 | **API example** | https://pothik-bd.infy.click/pothik/api/destinations.php?q=cox&limit=5 |
 | **Repository** | https://github.com/apupaul-ai/241-16-005_19_A_CIS324_Project |
-| **Student** | Apu Paul (ID 241-16-005, Section 19-A) |
+| **Student** | Developed by <a href="https://github.com/apupaul-ai" target="_blank" rel="noopener noreferrer" class="underline hover:text-yellow-300">Apu Paul</a> (ID 241-16-005, Section 19-A) |
 
 ## Demo accounts
 
@@ -156,5 +156,5 @@ The project is deployed on InfinityFree shared hosting (PHP and MySQL): the file
 AI assistance (Claude by Anthropic) was used for parts of this project. 
 ## Author
 
-**Apu Paul**: Department of Computing and Information System, Daffodil International University.
+**Developed by <a href="https://github.com/apupaul-ai" target="_blank" rel="noopener noreferrer" class="underline hover:text-yellow-300">Apu Paul</a>**: Department of Computing and Information System, Daffodil International University.
 GitHub: [@apupaul-ai](https://github.com/apupaul-ai)

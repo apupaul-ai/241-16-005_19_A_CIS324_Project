@@ -15,7 +15,7 @@
         </div>
         <div class="mt-6 pt-4 border-t border-green-700 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-green-200">
             <p>&copy; <?= date('Y') ?> Pothik: Bangladesh Tourism Information and Tour Planning Portal </p>
-            <p>Developed by <span class="font-semibold text-amber-300">Apu Paul</span></p>
+            <p>Developed by <span class="font-semibold text-amber-300">Developed by <a href="https://github.com/apupaul-ai" target="_blank" rel="noopener noreferrer" class="underline hover:text-yellow-300">Apu Paul</a></span></p>
         </div>
     </div>
 </footer>
